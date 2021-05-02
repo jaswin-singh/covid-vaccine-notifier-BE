@@ -6,6 +6,8 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const app = express();
 
+//Imprting the routes
+const userRoutes = require('./routes/user');
 
 // DB connection.
 mongoose.connect(process.env.DATABASE, {
@@ -16,9 +18,10 @@ mongoose.connect(process.env.DATABASE, {
   console.log('DB CONNECTED');
 })
 
-app.get('/',(req,res) => {
-  res.json({success: true});
-})
+app.use(express.json()) ;
+
+// Routes.
+app.use('/api',userRoutes);
 
 
 // Port and starting server.
