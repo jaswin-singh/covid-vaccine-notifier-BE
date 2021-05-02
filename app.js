@@ -5,6 +5,9 @@ require('dotenv').config();
 const bodyParser = require('body-parser');
 const cors = require('cors');
 const app = express();
+const {
+  checkVaccineAvailabilty,
+} = require('./controllers/users')
 
 //Imprting the routes
 const userRoutes = require('./routes/user');
@@ -24,8 +27,10 @@ app.use(express.json()) ;
 app.use('/api',userRoutes);
 
 
+
 // Port and starting server.
 const port = process.env.PORT || 9000;
 app.listen(port, () => {
+  checkVaccineAvailabilty();
   console.log(`App is running at ${port}`);
 })

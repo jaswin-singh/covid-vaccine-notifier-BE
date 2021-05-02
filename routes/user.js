@@ -3,7 +3,7 @@ const router = express.Router();
 
 // Importing method from controllers.
 const {
-  registerUser
+  registerUser,
 } = require('../controllers/users')
 
 // Regiser the user.
