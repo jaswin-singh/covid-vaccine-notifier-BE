@@ -26,6 +26,6 @@ app.use('/api',userRoutes);
 
 // Port and starting server.
 const port = process.env.PORT || 9000;
-app.listen(port, () => {
+app.listen(port,"0.0.0.0", () => {
   console.log(`App is running at ${port}`);
 })
