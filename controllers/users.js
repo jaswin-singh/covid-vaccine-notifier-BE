@@ -16,23 +16,21 @@ exports.registerUser = async (req, res) => {
     max: 6
   });
 
-  // Validating the phone number
-  const phNumber = validator.isMobilePhone(req.body.phone_number, 'en-IN', {
-    'strictMode': true
-  });
+  // Validating the email address
+  const email = validator.isEmail(req.body.email);
 
   let error = {};
 
   if (!pincode) {
     error = {
       ...error,
-      pincode: "Enter valid pincode"
+      pincode: "Enter a valid pincode"
     };
   }
-  if (!phNumber) {
+  if (!email) {
     error = {
       ...error,
-      phNumber: "Enter valid phone number"
+      email: "Enter a valid email"
     };
   }
 
@@ -43,15 +41,15 @@ exports.registerUser = async (req, res) => {
     });
   }
 
-  // Checking if phone number provided is already registered.
+  // Checking if email provided is already registered.
   try {
     const userData = await User.findOne({
-      phone_number: req.body.phone_number
+      email: req.body.email
     }).exec();
     if (userData) {
       return res.status(400).json({
         success: false,
-        error: "Phone number already registered",
+        error: "Email already registered",
       });
     }
   } catch (e) {
