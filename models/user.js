@@ -10,10 +10,9 @@ const userSchema = new mongoose.Schema({
     maxLength: 6,
   },
 
-  phone_number: {
+  email: {
     type: String,
     required: true,
-    maxLength: 13,
     unique: true
   },
 
