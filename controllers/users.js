@@ -105,14 +105,13 @@ exports.checkVaccineAvailabilty = (req, res) => {
   cron.schedule('5 * * * * *', async (req, res) => {
     try {
       let getAllPincode;
-      try{
+      try {
         getAllPincode = await Pincode.find({}).exec();
-      }
-      catch(e) {
+      } catch (e) {
         console.log(e);
       }
       const promiseScheduler = getAllPincode.map((item) => fetchVaccineData(item.pincode));
-      Promise.allSettled(promiseScheduler).then((res) =>  console.log(res) )
+      Promise.allSettled(promiseScheduler).then((res) => console.log(res))
     } catch (err) {
       console.log(err);
     }
@@ -124,8 +123,8 @@ exports.checkVaccineAvailabilty = (req, res) => {
 
 const fetchVaccineData = async (pincode) => {
   const vaccineUrl =
-    'https://cdn-api.co-vin.in/api/v2/appointment/sessions/calendarByPin';
-  
+    'https://cdn-api.co-vin.in/api/v2/appointment/sessions/public/calendarByPin';
+
   var today = new Date();
   var dd = String(today.getDate()).padStart(2, '0');
   var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
@@ -138,19 +137,19 @@ const fetchVaccineData = async (pincode) => {
         pincode: pincode,
       },
     });
-    
+
     if (checkAvailabilty.status == 200) {
-      return processVaccineAvailability(checkAvailabilty.data,pincode);
-      
+      return processVaccineAvailability(checkAvailabilty.data, pincode);
+
     }
-    
+
   } catch (error) {
     //put pincode in queue
     // console.log(pincode);
   }
 };
 
-const processVaccineAvailability =  (data,pincode) => {
+const processVaccineAvailability = (data, pincode) => {
 
   let availableCenters = [];
   data.centers.forEach((center) => {
@@ -160,12 +159,13 @@ const processVaccineAvailability =  (data,pincode) => {
           centerName: center.name,
           date: session.date,
           minAge: session.min_age_limit,
+          slot: session.available_capacity
         })
       }
     })
   })
   if (availableCenters.length > 0) {
-    const users = fetchUsers(pincode).then(res =>  filterUsers(res,availableCenters))
+    const users = fetchUsers(pincode).then(res => filterUsers(res, availableCenters))
     // console.log('users',users);
     // return filterUsers(users,availableCenters);
   }
@@ -174,10 +174,11 @@ const processVaccineAvailability =  (data,pincode) => {
 //find user by pincode
 const fetchUsers = async (pincode) => {
   try {
-    const user = await User.find({pincode: pincode}).exec();
+    const user = await User.find({
+      pincode: pincode
+    }).exec();
     return user;
-  }
-  catch(e) {
+  } catch (e) {
     console.log(e);
   }
 }
@@ -197,7 +198,10 @@ const filterUsers = (users, data) => {
         })
       }
     } else {
-      filteredUserData.push({ userEmail: user.email, vaccineData: data });
+      filteredUserData.push({
+        userEmail: user.email,
+        vaccineData: data
+      });
     }
   });
 
@@ -207,7 +211,50 @@ const filterUsers = (users, data) => {
 };
 
 const pushEmail = (data) => {
-  console.log('final',data)
+
+  let transporter = nodemailer.createTransport({
+    
+    host: "smtp.gmail.com",
+    port: 587,
+    secure: false, // true for 465, false for other ports
+    auth: {
+      user: process.env.name, // generated ethereal user
+      pass: process.env.pass, // generated ethereal password
+    },
+  });
+
+  // console.log('final', data.vaccineData)
+  data.forEach(async(element) => {
+    let text = "";
+    element.vaccineData.forEach(e => {
+      // console.log("HE",e);
+      text += "Center Name: "+e.centerName+"<br>Date: "+e.date+"<br>Slot available: "+e.slot+"<br><br>"
+    });
+    console.log(text);
+    let info = await transporter.sendMail({
+      from: 'jaswinsingh.436@gmail.com',
+      to: element.userEmail,
+      subject: "Hello", // Subject line
+      html: text,
+    });
+    console.log("Message sent: %s", info.messageId);
+    // console.log('cs', element.vaccineData);
+  });
   //send email to user with data.userEmail
   //add body with data.vaccineData
+}
+
+exports.deleteUser = async (req, res) => {
+ try {
+  const findUser = await User.findOneAndDelete({email:req.body.email}).exec();
+  if (!findUser) {
+    return res.status(400).json({status: false,errors:"No user found"});
+  }
+  return res.status(200).json({status: true});
+  console.log(findUser);
+ }
+  catch(e){
+    console.log(e);
+  }
+ 
 }
