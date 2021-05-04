@@ -123,7 +123,6 @@ exports.checkVaccineAvailabilty = (req, res) => {
 }
 
 const fetchVaccineData = async (pincode) => {
-  console.log("VE"+pincode);
   const vaccineUrl =
     'https://cdn-api.co-vin.in/api/v2/appointment/sessions/calendarByPin';
   
@@ -140,7 +139,6 @@ const fetchVaccineData = async (pincode) => {
       },
     });
     
-    console.log(typeof(checkAvailabilty.status))
     if (checkAvailabilty.status == 200) {
       return processVaccineAvailability(checkAvailabilty.data,pincode);
       
@@ -166,11 +164,10 @@ const processVaccineAvailability =  (data,pincode) => {
       }
     })
   })
-  console.log(availableCenters);
-  if (availableCentres.length > 0) {
-    const users = fetchUsers(pincode)
-    console.log(users);
-    return pushEmail(users,availableCenters);
+  if (availableCenters.length > 0) {
+    const users = fetchUsers(pincode).then(res =>  filterUsers(res,availableCenters))
+    // console.log('users',users);
+    // return filterUsers(users,availableCenters);
   }
 };
 
@@ -185,6 +182,32 @@ const fetchUsers = async (pincode) => {
   }
 }
 
-const pushEmail = (user, data) => {
-  // check with pincode if user matches and age limit match then send email
+const filterUsers = (users, data) => {
+  const filteredUserData = [];
+
+  users.forEach((user) => {
+    if (user.age.length === 1) {
+      const singleAgeData = data.filter(
+        (item) => item.minAge === Number(user.age)
+      );
+      if (singleAgeData.length > 0) {
+        filteredUserData.push({
+          userEmail: user.email,
+          vaccineData: singleAgeData,
+        })
+      }
+    } else {
+      filteredUserData.push({ userEmail: user.email, vaccineData: data });
+    }
+  });
+
+  if (filteredUserData.length > 0) {
+    return pushEmail(filteredUserData);
+  }
+};
+
+const pushEmail = (data) => {
+  console.log('final',data)
+  //send email to user with data.userEmail
+  //add body with data.vaccineData
 }
