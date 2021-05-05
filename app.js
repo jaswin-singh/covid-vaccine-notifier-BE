@@ -22,7 +22,7 @@ mongoose
     useCreateIndex: true,
   })
   .then(() => {
-    // checkVaccineAvailability();
+    checkVaccineAvailability();
     console.log('DB CONNECTED');
   });
 
