@@ -9,7 +9,7 @@ const { emailTemplate } = require('../utils/emailTemplate');
 
 exports.checkVaccineAvailability = () => {
   cron.schedule(
-    '* 5 * * * *',
+    '10 * * * * *',
     async (req, res) => {
       try {
         let getAllPincode;
