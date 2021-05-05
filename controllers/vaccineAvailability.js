@@ -9,7 +9,7 @@ const { emailTemplate } = require('../utils/emailTemplate');
 
 exports.checkVaccineAvailability = () => {
   cron.schedule(
-    '5 * * * *',
+    '* 5 * * * *',
     async (req, res) => {
       try {
         let getAllPincode;
@@ -48,13 +48,13 @@ const fetchVaccineData = async (pincode) => {
         pincode: pincode,
       },
     });
-
+    console.log(checkAvailabilty);
     if (checkAvailabilty.status == 200) {
       return processVaccineAvailability(checkAvailabilty.data, pincode);
     }
   } catch (error) {
     //put pincode in queue
-    // console.log(pincode);
+    // console.log(error);
   }
 };
 
@@ -68,6 +68,7 @@ const processVaccineAvailability = (data, pincode) => {
           date: session.date,
           minAge: session.min_age_limit,
           slot: session.available_capacity,
+          pincode: center.pincode
         });
       }
     });
@@ -134,6 +135,7 @@ const pushEmail = (data) => {
         <p>Available Capacity: ${element.slot}</p>
         <p>Date: ${element.date}</p>
         <p>Age Limit: ${element.minAge}</p>
+        <p>Center : ${element.pincode}</p>
         <br>
       `);
     });
