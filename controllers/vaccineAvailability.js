@@ -62,7 +62,7 @@ const processVaccineAvailability = (data, pincode) => {
   let availableCenters = [];
   data.centers.forEach((center) => {
     center.sessions.forEach((session) => {
-      if (session.available_capacity == 0) {
+      if (session.available_capacity > 0) {
         availableCenters.push({
           centerName: center.name,
           date: session.date,
