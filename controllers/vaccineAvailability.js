@@ -126,6 +126,7 @@ const filterUsers = (users, data) => {
 };
 
 const pushEmail = (data) => {
+  console.log(data)
   let transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 587,
