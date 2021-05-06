@@ -36,12 +36,13 @@ const fetchVaccineData = async (pincode) => {
   const vaccineUrl =
     'https://cdn-api.co-vin.in/api/v2/appointment/sessions/public/calendarByPin';
   const headers = {
-    'user-agent':
+    'Content-Type': 'application/json',
+    'User-Agent':
       'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/89.0.4389.128 Safari/537.36',
-    accept:
-      'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
-    'accept-encoding': 'gzip, deflate, br',
-    'accept-language': 'en-US,en;q=0.9',
+    // accept:
+    //   'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+    // 'accept-encoding': 'gzip, deflate, br',
+    'Accept-Language': 'en-US,en;q=0.9',
   };
   var today = new Date();
   var dd = String(today.getDate()).padStart(2, '0');
@@ -126,7 +127,7 @@ const filterUsers = (users, data) => {
 };
 
 const pushEmail = (data) => {
-  console.log(data)
+  console.log(data);
   let transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 587,
@@ -152,6 +153,7 @@ const pushEmail = (data) => {
       let info = await transporter.sendMail({
         from: 'asitprksh@gmail.com',
         to: element.userEmail,
+        // to: 'asit.prakash@innoraft.com',
         subject: 'Vaccine slot available in your area.',
         html: emailTemplate(element.userEmail, emailBody),
       });
