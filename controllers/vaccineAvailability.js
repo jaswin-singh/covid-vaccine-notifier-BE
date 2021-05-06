@@ -35,7 +35,14 @@ exports.checkVaccineAvailability = () => {
 const fetchVaccineData = async (pincode) => {
   const vaccineUrl =
     'https://cdn-api.co-vin.in/api/v2/appointment/sessions/public/calendarByPin';
-
+  const headers = {
+    'user-agent':
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.85 Safari/537.36',
+    accept:
+      'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
+    'accept-encoding': 'gzip, deflate, br',
+    'accept-language': 'en-US,en;q=0.9',
+  };
   var today = new Date();
   var dd = String(today.getDate()).padStart(2, '0');
   var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
@@ -47,6 +54,7 @@ const fetchVaccineData = async (pincode) => {
         date: today,
         pincode: pincode,
       },
+      headers,
     });
     console.log(checkAvailabilty);
     if (checkAvailabilty.status == 200) {
@@ -68,7 +76,7 @@ const processVaccineAvailability = (data, pincode) => {
           date: session.date,
           minAge: session.min_age_limit,
           slot: session.available_capacity,
-          pincode: center.pincode
+          pincode: center.pincode,
         });
       }
     });
@@ -135,7 +143,7 @@ const pushEmail = (data) => {
         <p>Available Capacity: ${element.slot}</p>
         <p>Date: ${element.date}</p>
         <p>Age Limit: ${element.minAge}</p>
-        <p>Center : ${element.pincode}</p>
+        <p>Pincode : ${element.pincode}</p>
         <br>
       `);
     });
